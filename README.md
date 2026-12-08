@@ -4,15 +4,17 @@ Sigill lets you register a fingerprint of a will document on the blockchain, att
 
 ## Purpose
 
-Sigill gives a testator and two witnesses a way to prove, without revealing the document, that a specific will existed in an exact version at a given time. A registration in Sigill does not create or replace a legally valid will.
+Sigill is a dApp for registering a cryptographic fingerprint of a will, or another legal document, on the Base blockchain together with attestations from two witnesses. Anyone who holds the document and its certificate can later verify that it existed at a given time, that it is unaltered, and whether it has been replaced or revoked. The document itself never leaves the user's device.
+
+Sigill does not replace the signed paper original that Swedish law requires: a registration in Sigill does not create or replace a valid will. It adds an independent layer of evidence on top of the paper original.
 
 ## Architecture
 
-A React web app hashes the document in the browser (SHA-256 with a salt), so the file never leaves the user's device, and collects EIP-712 signatures from two witnesses through a small relay API. The resulting commitment and signatures are stored by the `DocumentRegistry` smart contract on Base Sepolia, where anyone can verify them.
+The project has three parts:
 
-- `contracts/` – Foundry project with the smart contract, tests and deploy script
-- `web/` – React web app
-- `api/` – relay API for witness signing sessions
+- `contracts/` – the `DocumentRegistry` smart contract on Base Sepolia (Solidity, Foundry, OpenZeppelin). It stores one record per commitment with owner, timestamp, the two witnesses and status (active, superseded or revoked). It has no owner or admin role and is not upgradeable, and it verifies both witnesses' EIP-712 signatures itself.
+- `web/` – the web app (React, TypeScript, Vite, wagmi, viem, Privy login with Google, e-mail or an external wallet). It hashes the file locally and computes `commitment = keccak256(sha256(file) ‖ salt)` with a random 32-byte salt, so only the commitment is ever sent anywhere.
+- `api/` – a thin relay API (Node.js and TypeScript serverless functions on Vercel, Redis for storage) that passes witness signatures between devices. Signing sessions expire after 24 hours. The contract does not trust the relay: it can withhold signatures but cannot create a false record.
 
 ## Getting started
 
