@@ -1,0 +1,9 @@
+# Foundry configuration for the Sigill smart contract.
+# The compiler version is locked so every build, locally and in CI,
+# produces the same bytecode. 0.8.28 is supported by OpenZeppelin Contracts 5.x.
+
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.28"
