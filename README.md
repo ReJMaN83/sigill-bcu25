@@ -22,7 +22,12 @@ To be written.
 
 ## Testing
 
-To be written.
+The contract tests are written in Solidity and run with Foundry:
+
+```
+cd contracts
+forge test
+```
 
 ## Deployment
 
