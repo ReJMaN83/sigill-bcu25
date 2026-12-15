@@ -1,3 +1,33 @@
 # Sigill
 
 Sigill lets you register a fingerprint of a will document on the blockchain, attested by two witnesses, so that anyone can later verify that the document existed unchanged at that time.
+
+## Purpose
+
+Sigill is a dApp for registering a cryptographic fingerprint of a will, or another legal document, on the Base blockchain together with attestations from two witnesses. Anyone who holds the document and its certificate can later verify that it existed at a given time, that it is unaltered, and whether it has been replaced or revoked. The document itself never leaves the user's device.
+
+Sigill does not replace the signed paper original that Swedish law requires: a registration in Sigill does not create or replace a valid will. It adds an independent layer of evidence on top of the paper original.
+
+## Architecture
+
+The project has three parts:
+
+- `contracts/` – the `DocumentRegistry` smart contract on Base Sepolia (Solidity, Foundry, OpenZeppelin). It stores one record per commitment with owner, timestamp, the two witnesses and status (active, superseded or revoked). It has no owner or admin role and is not upgradeable, and it verifies both witnesses' EIP-712 signatures itself.
+- `web/` – the web app (React, TypeScript, Vite, wagmi, viem, Privy login with Google, e-mail or an external wallet). It hashes the file locally and computes `commitment = keccak256(sha256(file) ‖ salt)` with a random 32-byte salt, so only the commitment is ever sent anywhere.
+- `api/` – a thin relay API (Node.js and TypeScript serverless functions on Vercel, Redis for storage) that passes witness signatures between devices. Signing sessions expire after 24 hours. The contract does not trust the relay: it can withhold signatures but cannot create a false record.
+
+## Getting started
+
+To be written.
+
+## Testing
+
+To be written.
+
+## Deployment
+
+To be written.
+
+## Handover
+
+To be written.
