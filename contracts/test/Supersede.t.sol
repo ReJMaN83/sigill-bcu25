@@ -32,12 +32,8 @@ contract SupersedeTest is RegistryTestBase {
     }
 
     function test_RevertWhen_SupersededRecordNotFound() public {
-        address[2] memory witnesses = [firstWitness, secondWitness];
-        bytes[2] memory signatures;
-
         vm.expectRevert(DocumentRegistry.RecordNotActive.selector);
-        vm.prank(testator);
-        registry.register(NEW_COMMITMENT, COMMITMENT, DEADLINE, witnesses, signatures);
+        registerAs(testator, NEW_COMMITMENT, COMMITMENT);
     }
 
     function test_RevertWhen_SupersededRecordIsRevoked() public {
@@ -45,22 +41,14 @@ contract SupersedeTest is RegistryTestBase {
         vm.prank(testator);
         registry.revoke(COMMITMENT);
 
-        address[2] memory witnesses = [firstWitness, secondWitness];
-        bytes[2] memory signatures;
-
         vm.expectRevert(DocumentRegistry.RecordNotActive.selector);
-        vm.prank(testator);
-        registry.register(NEW_COMMITMENT, COMMITMENT, DEADLINE, witnesses, signatures);
+        registerAs(testator, NEW_COMMITMENT, COMMITMENT);
     }
 
     function test_RevertWhen_SupersedingAsNonOwner() public {
         registerAs(testator, COMMITMENT, NO_SUPERSEDES);
 
-        address[2] memory witnesses = [firstWitness, secondWitness];
-        bytes[2] memory signatures;
-
         vm.expectRevert(DocumentRegistry.NotRecordOwner.selector);
-        vm.prank(stranger);
-        registry.register(NEW_COMMITMENT, COMMITMENT, DEADLINE, witnesses, signatures);
+        registerAs(stranger, NEW_COMMITMENT, COMMITMENT);
     }
 }
