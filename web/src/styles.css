@@ -75,3 +75,14 @@ button,
   border-left: 4px solid var(--accent);
   background: var(--notice);
 }
+
+label,
+dt {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
