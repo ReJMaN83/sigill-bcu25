@@ -30,6 +30,8 @@ cd contracts
 forge test
 ```
 
+The signature check is also fuzz tested with random keys, values and signatures. `forge coverage --report summary` shows full line and branch coverage of `DocumentRegistry.sol`.
+
 ## Deployment
 
 To be written.
