@@ -34,7 +34,23 @@ The signature check is also fuzz tested with random keys, values and signatures.
 
 ## Deployment
 
-To be written.
+### Smart contract
+
+Preparation, needed once:
+
+1. Copy `contracts/.env.example` to `contracts/.env` and fill in an Etherscan API key. It is used to verify the source code on Basescan.
+2. Import the deploying account into Foundry's keystore with `cast wallet import deployer --interactive`. The private key is stored encrypted there and never in a file in this project.
+3. Send some Base Sepolia test ETH to the account.
+
+Deploy to Base Sepolia and verify the source code, from `contracts/`:
+
+```
+forge script script/Deploy.s.sol --rpc-url base_sepolia --account deployer --broadcast --verify
+```
+
+Leave out `--account deployer --broadcast --verify` to only simulate the deployment. The script refuses to run on any other network.
+
+The contract is not deployed yet. Its address will be documented here.
 
 ## Handover
 
