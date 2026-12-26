@@ -65,10 +65,17 @@ contract AttestationTest is RegistryTestBase {
         expectInvalidSignature([signatures[1], signatures[0]]);
     }
 
-    // Registers with otherwise valid values, so only the signatures can cause the revert.
-    function expectInvalidSignature(bytes[2] memory signatures) internal {
-        vm.expectRevert(DocumentRegistry.InvalidSignature.selector);
-        vm.prank(testator);
-        registry.register(COMMITMENT, NO_SUPERSEDES, DEADLINE, [firstWitness, secondWitness], signatures);
+    function test_RevertWhen_SignedForAnotherChain() public {
+        bytes[2] memory signatures = signAsBothWitnesses(COMMITMENT, testator, DEADLINE);
+        vm.chainId(block.chainid + 1);
+
+        expectInvalidSignature(signatures);
+    }
+
+    function test_RevertWhen_SignedForAnotherContract() public {
+        bytes[2] memory signatures = signAsBothWitnesses(COMMITMENT, testator, DEADLINE);
+        registry = new DocumentRegistry();
+
+        expectInvalidSignature(signatures);
     }
 }
