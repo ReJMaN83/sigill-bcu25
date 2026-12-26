@@ -18,7 +18,16 @@ The project has three parts:
 
 ## Getting started
 
-To be written.
+The web app needs Node.js 22.12 or later and an app id from the [Privy dashboard](https://dashboard.privy.io), with Google, e-mail and external wallets enabled as login methods.
+
+1. Copy `web/.env.example` to `web/.env` and fill in the app id.
+2. Install and start:
+
+```
+cd web
+npm ci
+npm run dev
+```
 
 ## Testing
 
@@ -31,6 +40,8 @@ forge test
 ```
 
 The signature check is also fuzz tested with random keys, values and signatures. `forge coverage --report summary` shows full line and branch coverage of `DocumentRegistry.sol`.
+
+The web app is checked with `npm run lint`, `npm run build` and `npm test` in `web/`.
 
 ## Deployment
 
