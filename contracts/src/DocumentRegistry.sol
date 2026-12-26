@@ -6,7 +6,10 @@
 // or delete a record afterwards.
 pragma solidity 0.8.28;
 
-contract DocumentRegistry {
+import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
+import {SignatureChecker} from "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol";
+
+contract DocumentRegistry is EIP712("DocumentRegistry", "1") {
     /// @notice The state of a record. NotFound is first because an unwritten
     /// record is all zeros, so a commitment that was never registered reads
     /// as NotFound without any extra bookkeeping.
@@ -64,6 +67,14 @@ contract DocumentRegistry {
 
     /// @notice The sender does not own the record.
     error NotRecordOwner();
+
+    /// @notice A witness signature does not match the attestation.
+    error InvalidSignature();
+
+    /// @dev Identifies the message type, so a signature for another kind of
+    /// message can never be mistaken for an attestation.
+    bytes32 private constant ATTESTATION_TYPEHASH =
+        keccak256("Attestation(bytes32 commitment,address testator,uint256 deadline)");
 
     mapping(bytes32 commitment => Record) private records;
 
@@ -127,11 +138,27 @@ contract DocumentRegistry {
         return records[commitment];
     }
 
-    /// @notice Checks that both witnesses signed the attestation.
-    /// @dev PLACEHOLDER: this function does not check anything yet, so the
-    /// contract accepts any signatures. It must not be deployed until the
-    /// EIP-712 verification has been added here.
-    function _verifyWitnessSignatures(bytes32, uint256, address[2] calldata, bytes[2] calldata) internal pure {}
+    /// @dev Checks that both witnesses signed this commitment, for this sender
+    /// as testator, with this deadline.
+    function _verifyWitnessSignatures(
+        bytes32 commitment,
+        uint256 deadline,
+        address[2] calldata witnesses,
+        bytes[2] calldata signatures
+    ) internal view {
+        // Step 1: hash the message type together with the values that were signed.
+        bytes32 structHash = keccak256(abi.encode(ATTESTATION_TYPEHASH, commitment, msg.sender, deadline));
+        // Step 2: add the domain (contract name, version, chain id and address), so
+        // a signature made for another chain or contract gives a different digest.
+        bytes32 digest = _hashTypedDataV4(structHash);
+        // Step 3: check that each witness signed exactly this digest. Ordinary
+        // accounts are checked with ECDSA and smart-contract wallets with ERC-1271.
+        for (uint256 i = 0; i < 2; i++) {
+            if (!SignatureChecker.isValidSignatureNow(witnesses[i], digest, signatures[i])) {
+                revert InvalidSignature();
+            }
+        }
+    }
 
     /// @dev Marks an old record as replaced by a new commitment.
     function _markSuperseded(bytes32 oldCommitment, bytes32 newCommitment) internal {
