@@ -7,6 +7,7 @@ import { RecordView } from './RecordView'
 import type { DocumentRecord } from './registry'
 
 vi.mock('./wagmiConfig', () => ({ wagmiConfig: {} }))
+vi.mock('./OwnerActions', () => ({ OwnerActions: () => 'Owner actions' }))
 
 const commitment = `0x${'33'.repeat(32)}` as const
 const newer = `0x${'44'.repeat(32)}` as const
@@ -31,6 +32,7 @@ test('an active record shows both witnesses and a link to Basescan', () => {
   expect(view).toContain(witnesses[0])
   expect(view).toContain(witnesses[1])
   expect(view).toContain('https://sepolia.basescan.org/address/')
+  expect(view).toContain('Owner actions')
 })
 
 test('a superseded record links to the newer one', () => {
@@ -39,8 +41,10 @@ test('a superseded record links to the newer one', () => {
   expect(view).toContain(`/verify#commitment=${newer}`)
 })
 
-test('a revoked record is shown as revoked', () => {
-  expect(render('revoked')).toContain('Revoked:')
+test('a revoked record is shown as revoked and cannot be changed', () => {
+  const view = render('revoked')
+  expect(view).toContain('Revoked:')
+  expect(view).not.toContain('Owner actions')
 })
 
 test('a record that is not found lists the likely causes', () => {

@@ -4,6 +4,7 @@ import type { Hex } from 'viem'
 import { AttestationDetails } from './AttestationDetails'
 import { explainError } from './explainError'
 import type { Registration } from './registration'
+import { ReplaceNotice } from './ReplaceNotice'
 import { readSession } from './sessionApi'
 import { SignatureList } from './SignatureList'
 import { SubmitStep } from './SubmitStep'
@@ -26,6 +27,7 @@ export function WitnessProgress({ registration, onSent }: WitnessProgressProps) 
 
   return (
     <>
+      {registration.supersedes && <ReplaceNotice supersedes={registration.supersedes} />}
       <h2>Ask your two witnesses to sign</h2>
       <WitnessLink sessionId={registration.sessionId} />
       <SignatureList signatures={signatures} />
