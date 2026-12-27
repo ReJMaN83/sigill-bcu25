@@ -1,16 +1,30 @@
 // Tests that each address shows the right page and that the legal disclaimer is visible.
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { expect, test, vi } from 'vitest'
 import { App } from './App'
 
 vi.mock('./LoginPanel', () => ({ LoginPanel: () => 'Login panel' }))
+vi.mock('./wagmiConfig', () => ({ wagmiConfig: {} }))
+vi.mock('wagmi', () => ({ useConnection: () => ({}) }))
+
+const session = {
+  commitment: `0x${'ab'.repeat(32)}`,
+  testator: '0x00000000000000000000000000000000000000A1',
+  deadline: 4_000_000_000,
+  signatures: [],
+}
 
 function renderPage(path: string) {
+  const queryClient = new QueryClient()
+  queryClient.setQueryData(['session', 'some-session-id'], session)
   return renderToStaticMarkup(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 
@@ -33,9 +47,10 @@ test('the register page says that the file must be kept unchanged', () => {
   expect(renderPage('/register')).toContain('Keep the registered file unchanged')
 })
 
-test('a witness link opens the witness page and asks for login', () => {
+test('a witness link shows what to attest to and asks for login', () => {
   const page = renderPage('/witness/some-session-id')
-  expect(page).toContain('<h1>Attest as a witness</h1>')
+  expect(page).toContain(session.commitment)
+  expect(page).toContain(session.testator)
   expect(page).toContain('Login panel')
 })
 
