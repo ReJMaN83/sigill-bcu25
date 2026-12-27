@@ -1,6 +1,9 @@
 // Tests what the app sends to the relay when a registration starts, and how failures are reported.
 import { beforeEach, expect, test, vi } from 'vitest'
 import { startRegistration } from './registration'
+import { getRecord } from './registry'
+
+vi.mock('./registry', () => ({ getRecord: vi.fn() }))
 
 const fetchMock = vi.fn()
 const testator = '0x00000000000000000000000000000000000000A1'
@@ -43,4 +46,13 @@ test('an unreachable relay gives a clear message', async () => {
   fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
 
   await expect(startRegistration(document, testator)).rejects.toThrow('The server could not be reached')
+})
+
+test.each([
+  ['owned by someone else', { status: 'active', owner: '0x00000000000000000000000000000000000000C1' }, 'Only the wallet'],
+  ['that is already revoked', { status: 'revoked', owner: testator }, 'not active'],
+] as const)('a document %s cannot be replaced', async (_name, record, message) => {
+  vi.mocked(getRecord, { partial: true }).mockResolvedValueOnce(record)
+
+  await expect(startRegistration(document, testator, document.commitment)).rejects.toThrow(message)
 })

@@ -1,4 +1,4 @@
-// Access to the DocumentRegistry contract: read a record, register a document and wait until it is stored.
+// Access to the DocumentRegistry contract: read a record, register a document or revoke it.
 import { zeroHash, type Address, type Hex } from 'viem'
 import { baseSepolia } from 'viem/chains'
 import { readContract, simulateContract, waitForTransactionReceipt, writeContract } from 'wagmi/actions'
@@ -49,7 +49,7 @@ export async function sendRegistration(registration: Registration, signatures: W
     functionName: 'register',
     args: [
       registration.commitment,
-      zeroHash,
+      registration.supersedes ?? zeroHash,
       BigInt(registration.deadline),
       [first.witness, second.witness],
       [first.signature, second.signature],
@@ -66,4 +66,15 @@ export async function waitForRegistration(commitment: Hex, transactionHash: Hex)
     throw new Error('The transaction was cancelled, so the document is not registered. Send it again.')
   }
   return { transactionHash: receipt.transactionHash, registeredAt, witnesses }
+}
+
+export async function revokeDocument(commitment: Hex): Promise<DocumentRecord> {
+  const { request } = await simulateContract(wagmiConfig, { ...contract, functionName: 'revoke', args: [commitment] })
+  const hash = await writeContract(wagmiConfig, request)
+  const receipt = await waitForTransactionReceipt(wagmiConfig, { hash, chainId: baseSepolia.id })
+  const record = await getRecord(commitment, receipt.blockNumber)
+  if (record.status !== 'revoked') {
+    throw new Error('The transaction was cancelled, so the document is not revoked.')
+  }
+  return record
 }
