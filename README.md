@@ -18,16 +18,33 @@ The project has three parts:
 
 ## Getting started
 
-The web app needs Node.js 22.12 or later and an app id from the [Privy dashboard](https://dashboard.privy.io), with Google, e-mail and external wallets enabled as login methods.
+You need Node.js 22.12 or later and two free accounts:
 
-1. Copy `web/.env.example` to `web/.env` and fill in the app id.
-2. Install and start:
+- [Privy](https://dashboard.privy.io): an app with Google, e-mail and external wallets enabled as login methods
+- [Upstash](https://console.upstash.com): a Redis database
+
+Copy `web/.env.example` to `web/.env` and `api/.env.example` to `api/.env` and fill in the values. Then install the dependencies once:
 
 ```
-cd web
-npm ci
-npm run dev
+npm ci --prefix web
+npm ci --prefix api
 ```
+
+Start the web app and the API together, against Base Sepolia:
+
+```
+npm run dev --prefix web
+```
+
+## Relay API
+
+| Endpoint | Body | Result |
+|---|---|---|
+| `POST /api/sessions` | `commitment`, `testator`, `deadline` (Unix time in seconds) | A random session `id` |
+| `GET /api/sessions/:id` | | The session and the signatures collected so far |
+| `POST /api/sessions/:id/signatures` | `witness`, `signature` | The stored signature |
+
+An error is returned as `{ "error": "message" }`. Sessions and signatures are deleted after 24 hours.
 
 ## Testing
 
@@ -41,7 +58,7 @@ forge test
 
 The signature check is also fuzz tested with random keys, values and signatures. `forge coverage --report summary` shows full line and branch coverage of `DocumentRegistry.sol`.
 
-The web app is checked with `npm run lint`, `npm run build` and `npm test` in `web/`.
+The web app and the API are checked with `npm run lint`, `npm run build` and `npm test` in `web/` and `api/`.
 
 ## Deployment
 
