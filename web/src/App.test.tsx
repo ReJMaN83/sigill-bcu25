@@ -29,6 +29,10 @@ test('the register page asks for login', () => {
   expect(page).toContain('Login panel')
 })
 
+test('the register page says that the file must be kept unchanged', () => {
+  expect(renderPage('/register')).toContain('Keep the registered file unchanged')
+})
+
 test('a witness link opens the witness page and asks for login', () => {
   const page = renderPage('/witness/some-session-id')
   expect(page).toContain('<h1>Attest as a witness</h1>')
