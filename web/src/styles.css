@@ -94,3 +94,24 @@ input[type='text'] {
   padding: 0.5rem;
   font: inherit;
 }
+
+.certificate {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+}
+
+@media print {
+  header,
+  main > h1,
+  .screen-only {
+    display: none;
+  }
+
+  .certificate {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 0.8rem;
+  }
+}
