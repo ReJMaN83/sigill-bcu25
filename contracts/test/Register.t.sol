@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 // Tests for register without supersedes: the stored record, the event and
-// every revert reason that can be tested without signatures.
+// every revert reason that does not depend on the signatures.
 pragma solidity 0.8.28;
 
 import {DocumentRegistry} from "../src/DocumentRegistry.sol";
@@ -30,7 +30,7 @@ contract RegisterTest is RegistryTestBase {
 
     function test_Register_AcceptsDeadlineEqualToBlockTime() public {
         address[2] memory witnesses = [firstWitness, secondWitness];
-        bytes[2] memory signatures;
+        bytes[2] memory signatures = signAsBothWitnesses(COMMITMENT, testator, NOW);
 
         vm.prank(testator);
         registry.register(COMMITMENT, NO_SUPERSEDES, NOW, witnesses, signatures);
@@ -42,12 +42,8 @@ contract RegisterTest is RegistryTestBase {
     function test_RevertWhen_CommitmentAlreadyRegistered() public {
         registerAs(testator, COMMITMENT, NO_SUPERSEDES);
 
-        address[2] memory witnesses = [firstWitness, secondWitness];
-        bytes[2] memory signatures;
-
         vm.expectRevert(DocumentRegistry.CommitmentAlreadyRegistered.selector);
-        vm.prank(stranger);
-        registry.register(COMMITMENT, NO_SUPERSEDES, DEADLINE, witnesses, signatures);
+        registerAs(stranger, COMMITMENT, NO_SUPERSEDES);
     }
 
     function test_RevertWhen_DeadlineExpired() public {

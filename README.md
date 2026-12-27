@@ -22,9 +22,10 @@ To be written.
 
 ## Testing
 
-The contract tests are written in Solidity and run with Foundry:
+The contract tests are written in Solidity and run with Foundry. OpenZeppelin Contracts and forge-std are git submodules, so fetch them first:
 
 ```
+git submodule update --init --recursive
 cd contracts
 forge test
 ```
