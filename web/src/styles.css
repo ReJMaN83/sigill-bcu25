@@ -1,0 +1,88 @@
+/* All styling for the web app. */
+:root {
+  --text: #1f2933;
+  --accent: #7a2e2e;
+  --line: #d5d0c8;
+  --notice: #fbf3e4;
+  color: var(--text);
+  background: #fffdfa;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+body {
+  margin: 0;
+}
+
+header {
+  border-bottom: 1px solid var(--line);
+}
+
+nav,
+main {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+nav a {
+  text-decoration: none;
+}
+
+nav a.active {
+  text-decoration: underline;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+button,
+.actions a {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.notice {
+  padding: 1rem;
+  border-left: 4px solid var(--accent);
+  background: var(--notice);
+}
+
+label,
+dt {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}

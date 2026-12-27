@@ -79,4 +79,11 @@ abstract contract RegistryTestBase is Test {
         // Step 3: combine both behind the fixed EIP-712 prefix 0x1901.
         return keccak256(abi.encodePacked(hex"1901", domainSeparator, structHash));
     }
+
+    // Registers with otherwise valid values, so only the signatures can cause the revert.
+    function expectInvalidSignature(bytes[2] memory signatures) internal {
+        vm.expectRevert(DocumentRegistry.InvalidSignature.selector);
+        vm.prank(testator);
+        registry.register(COMMITMENT, NO_SUPERSEDES, DEADLINE, [firstWitness, secondWitness], signatures);
+    }
 }
