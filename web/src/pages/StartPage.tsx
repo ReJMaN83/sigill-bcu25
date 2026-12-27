@@ -12,8 +12,7 @@ export function StartPage() {
       </p>
       <p className="notice">
         <strong>A registration in Sigill does not create or replace a valid will.</strong> Swedish law
-        requires a paper original signed by you in the presence of two witnesses. Sigill does not verify
-        the identity of the people who sign.
+        requires a paper original signed by you in the presence of two witnesses. Sigill does not verify who signs.
       </p>
       <h2>Your document stays with you</h2>
       <p>

@@ -1,17 +1,20 @@
-// Register page: the testator logs in and selects the document to register.
-import { DocumentStep } from '../DocumentStep'
-import { FileGuidance } from '../FileGuidance'
-import { LoginPanel } from '../LoginPanel'
+// Register page: starts a new registration or shows the ongoing one.
+import { useState } from 'react'
+import { NewRegistration } from '../NewRegistration'
+import type { Registration } from '../registration'
+import { WitnessProgress } from '../WitnessProgress'
 
 export function RegisterPage() {
+  const [registration, setRegistration] = useState<Registration | null>(null)
+
   return (
     <>
       <h1>Register a document</h1>
-      <h2>1. Log in</h2>
-      <LoginPanel />
-      <h2>2. Select the signed document</h2>
-      <FileGuidance />
-      <DocumentStep />
+      {registration ? (
+        <WitnessProgress registration={registration} />
+      ) : (
+        <NewRegistration onCreated={setRegistration} />
+      )}
     </>
   )
 }

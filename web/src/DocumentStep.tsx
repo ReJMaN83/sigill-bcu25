@@ -3,7 +3,7 @@ import { useState, type ChangeEvent } from 'react'
 import type { Hex } from 'viem'
 import { computeCommitment, createSalt, hashFile } from './commitment'
 
-interface SelectedDocument {
+export interface SelectedDocument {
   fileName: string
   fileHash: Hex
   salt: Hex
@@ -16,22 +16,17 @@ async function readDocument(file: File): Promise<SelectedDocument> {
   return { fileName: file.name, fileHash, salt, commitment: computeCommitment(fileHash, salt) }
 }
 
-export function DocumentStep() {
-  const [selected, setSelected] = useState<SelectedDocument>()
+export function DocumentStep({ onSelect }: { onSelect: (document: SelectedDocument | null) => void }) {
   const [isReading, setIsReading] = useState(false)
   const [error, setError] = useState('')
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
-    setSelected(undefined)
+    onSelect(null)
     setError('')
-    if (!file) {
-      return
-    }
-
     setIsReading(true)
     try {
-      setSelected(await readDocument(file))
+      onSelect(file ? await readDocument(file) : null)
     } catch {
       setError('The file could not be read. Check that it still exists and select it again.')
     }
@@ -39,17 +34,15 @@ export function DocumentStep() {
   }
 
   return (
-    <section>
+    <>
       <label htmlFor="document">Signed and scanned document</label>
       <input id="document" type="file" disabled={isReading} onChange={handleFileChange} />
-      {isReading && <p>Calculating the fingerprint…</p>}
       {error && <p role="alert">{error}</p>}
-      {selected && <DocumentSummary document={selected} />}
-    </section>
+    </>
   )
 }
 
-function DocumentSummary({ document }: { document: SelectedDocument }) {
+export function DocumentSummary({ document }: { document: SelectedDocument }) {
   return (
     <dl>
       <dt>File</dt>
