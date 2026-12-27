@@ -10,6 +10,7 @@ export interface Registration {
   testator: Address
   deadline: number
   sessionId: string
+  transactionHash?: Hex
 }
 
 // One hour less than the 24 hours of the session, so the signatures expire first.
