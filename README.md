@@ -80,6 +80,8 @@ Leave out `--account deployer --broadcast --verify` to only simulate the deploym
 
 The contract is not deployed yet. Its address will be documented here.
 
+After a deployment, set the address as `CONTRACT_ADDRESS` in `api/.env` and `VITE_CONTRACT_ADDRESS` in `web/.env`. Both must be the same, otherwise the witness signatures are rejected.
+
 ## Handover
 
 To be written.
