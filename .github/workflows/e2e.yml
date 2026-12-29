@@ -1,0 +1,66 @@
+# End-to-end test against Base Sepolia, on every pull request or when started by hand.
+# It is skipped with a notice if any of the keys is missing in the repository secrets.
+
+name: End-to-end
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time, because every run sends transactions from the same wallet.
+concurrency:
+  group: e2e
+
+env:
+  VITE_PRIVY_APP_ID: ${{ secrets.VITE_PRIVY_APP_ID }}
+  VITE_CONTRACT_ADDRESS: ${{ secrets.CONTRACT_ADDRESS }}
+  CONTRACT_ADDRESS: ${{ secrets.CONTRACT_ADDRESS }}
+  UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+  UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+  PRIVY_TEST_EMAIL: ${{ secrets.PRIVY_TEST_EMAIL }}
+  PRIVY_TEST_CODE: ${{ secrets.PRIVY_TEST_CODE }}
+
+jobs:
+  # A job cannot read secrets in its own condition, so the keys are checked first.
+  keys:
+    runs-on: ubuntu-latest
+    outputs:
+      missing: ${{ steps.check.outputs.missing }}
+    steps:
+      - id: check
+        run: |
+          for name in VITE_PRIVY_APP_ID CONTRACT_ADDRESS UPSTASH_REDIS_REST_URL UPSTASH_REDIS_REST_TOKEN PRIVY_TEST_EMAIL PRIVY_TEST_CODE; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+          [ -z "$missing" ] || echo "::notice::The end-to-end test is skipped. Missing secrets:$missing"
+
+  test:
+    needs: keys
+    if: needs.keys.outputs.missing == ''
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.22.3
+
+      # The development server also runs the API and expects its .env file, which may be empty.
+      - name: Install
+        run: |
+          npm ci
+          npm ci --prefix ../api
+          touch ../api/.env
+          npx playwright install --with-deps chromium
+
+      - name: Test
+        run: npm run e2e

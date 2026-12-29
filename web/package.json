@@ -10,7 +10,8 @@
     "dev": "vite",
     "lint": "eslint .",
     "build": "tsc && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@privy-io/react-auth": "3.54.0",
@@ -24,6 +25,7 @@
     "wagmi": "3.7.12"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

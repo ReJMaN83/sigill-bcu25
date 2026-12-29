@@ -9,6 +9,8 @@ dist/
 build/
 coverage/
 npm-debug.log*
+test-results/
+playwright-report/
 
 # Foundry
 contracts/out/
