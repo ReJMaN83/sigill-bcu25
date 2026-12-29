@@ -46,7 +46,7 @@ function RecordDetails({ commitment, record }: { commitment: Hex; record: Docume
     <>
       <dl>
         <dt>Registered</dt>
-        <dd>{new Date(record.registeredAt * 1000).toLocaleString()}</dd>
+        <dd>{new Date(record.registeredAt * 1000).toLocaleString(undefined, { timeZoneName: 'short' })}</dd>
         <dt>Registered by</dt>
         <dd><code>{record.owner}</code></dd>
         <dt>Witnesses</dt>

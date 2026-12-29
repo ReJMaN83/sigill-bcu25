@@ -64,6 +64,11 @@ button,
   cursor: pointer;
 }
 
+/* Space between buttons that end up below each other. */
+main button {
+  margin-block: 0.5rem;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
