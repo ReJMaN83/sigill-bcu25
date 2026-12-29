@@ -7,6 +7,7 @@ import { App } from './App'
 
 vi.mock('./LoginPanel', () => ({ LoginPanel: () => 'Login panel' }))
 vi.mock('./wagmiConfig', () => ({ wagmiConfig: {} }))
+vi.mock('./registrationStorage', () => ({ loadRegistration: () => null }))
 vi.mock('wagmi', () => ({ useConnection: () => ({}) }))
 
 const session = {
