@@ -2,11 +2,18 @@
 
 Sigill lets you register a fingerprint of a will document on the blockchain, attested by two witnesses, so that anyone can later verify that the document existed unchanged at that time.
 
+| | |
+|---|---|
+| App | Not deployed yet |
+| Contract on Base Sepolia | [`0xEc65dF6fb3d975cB0d7388E969223e6CFeD70B96`](https://sepolia.basescan.org/address/0xEc65dF6fb3d975cB0d7388E969223e6CFeD70B96) |
+
 ## Purpose
 
 Sigill is a dApp for registering a cryptographic fingerprint of a will, or another legal document, on the Base blockchain together with attestations from two witnesses. Anyone who holds the document and its certificate can later verify that it existed at a given time, that it is unaltered, and whether it has been replaced or revoked. The document itself never leaves the user's device.
 
-Sigill does not replace the signed paper original that Swedish law requires: a registration in Sigill does not create or replace a valid will. It adds an independent layer of evidence on top of the paper original.
+Sigill does not replace the signed paper original that Swedish law requires: a registration in Sigill does not create or replace a valid will. It adds an independent layer of evidence on top of the paper original. The identity of the signers is not verified.
+
+A user guide is built into the app, at `/guide`.
 
 ## Architecture
 
@@ -16,9 +23,19 @@ The project has three parts:
 - `web/` – the web app (React, TypeScript, Vite, wagmi, viem, Privy login with Google, e-mail or an external wallet). It hashes the file locally and computes `commitment = keccak256(sha256(file) ‖ salt)` with a random 32-byte salt, so only the commitment is ever sent anywhere.
 - `api/` – a thin relay API (Node.js and TypeScript serverless functions on Vercel, Redis for storage) that passes witness signatures between devices. Signing sessions expire after 24 hours. The contract does not trust the relay: it can withhold signatures but cannot create a false record.
 
+A registration goes through these steps:
+
+1. The testator logs in and selects the scanned file. The browser calculates the commitment.
+2. The relay creates a signing session, and the testator sends its link to the two witnesses.
+3. Each witness logs in on their own device and signs the message `Attestation(bytes32 commitment, address testator, uint256 deadline)`. It costs nothing.
+4. The testator sends one transaction with both signatures. The contract checks them and stores the record.
+5. The testator prints the certificate with the salt, which is needed to verify the file.
+
+Hashing, signing, contract access and the relay are separate files in `web/src/`: `commitment.ts`, `attestation.ts`, `registry.ts` and `sessionApi.ts`. In `api/_lib/`, the session logic depends on the interface in `storage.ts` and not on Redis.
+
 ## Getting started
 
-You need Node.js 22.12 or later and two free accounts:
+You need Node.js 22 (22.12 or later) and two free accounts:
 
 - [Privy](https://dashboard.privy.io): an app with Google, e-mail and external wallets enabled as login methods
 - [Upstash](https://console.upstash.com): a Redis database
@@ -104,10 +121,47 @@ forge script script/Deploy.s.sol --rpc-url base_sepolia --account deployer --bro
 
 Leave out `--account deployer --broadcast --verify` to only simulate the deployment. The script refuses to run on any other network.
 
-The contract is not deployed yet. Its address will be documented here.
+The script prints the address of the new contract. Write it in the table at the top of this file, and set it as `CONTRACT_ADDRESS` in `api/.env` and `VITE_CONTRACT_ADDRESS` in `web/.env`. Both must be the same, otherwise the witness signatures are rejected.
 
-After a deployment, set the address as `CONTRACT_ADDRESS` in `api/.env` and `VITE_CONTRACT_ADDRESS` in `web/.env`. Both must be the same, otherwise the witness signatures are rejected.
+### Web app and API
+
+Both are deployed as one Vercel project, configured in `vercel.json`. The web app is built to static files, and each file in `api/sessions/` becomes a function. Deploy the contract first.
+
+1. Import the GitHub repository in Vercel. Keep the root directory of the repository, and change no build settings.
+2. Add these environment variables for Production and Preview:
+
+| Variable | Value |
+|---|---|
+| `VITE_PRIVY_APP_ID` | The app id from Privy |
+| `VITE_CONTRACT_ADDRESS` | The contract address |
+| `CONTRACT_ADDRESS` | The same contract address |
+| `UPSTASH_REDIS_REST_URL` | From the Upstash console |
+| `UPSTASH_REDIS_REST_TOKEN` | From the Upstash console |
+
+3. Deploy. After that, Vercel deploys every push to `main` to production and every pull request to a preview.
+4. If the Privy app has a list of allowed origins, add the address of the app to it.
+5. Check that `/api/sessions/test` on the deployed app answers `The session does not exist or has expired.`, and write the address of the app in the table at the top of this file.
+
+A changed variable takes effect at the next deployment, because the `VITE_` values are built into the web app.
 
 ## Handover
 
-To be written.
+Whoever takes over the project needs access to:
+
+- the GitHub repository and its secrets for the end-to-end test
+- the Vercel project, the Privy app and the Upstash database
+
+Nothing needs to be handed over for the contract. It has no owner, and the deploying account has no rights in it.
+
+Good to know:
+
+- The contract cannot be changed. A new version gets a new address, and records in the old contract are only found if the app points to that address.
+- The relay deletes its data after 24 hours, so it needs no backup. All records are on the blockchain.
+- A lost salt cannot be recovered. It is only on the certificate, and until the certificate is saved, in the testator's browser.
+- A lost wallet means that its documents can still be verified, but no longer replaced or revoked.
+- The relay only accepts witnesses with ordinary wallets. The contract also accepts smart-contract wallets (ERC-1271).
+- The project uses a test network. Base Sepolia can be reset or shut down, so it must not be relied on for real documents.
+
+## Licence
+
+The code is licensed under the MIT License, see `LICENSE`. OpenZeppelin Contracts, wagmi and viem are also MIT-licensed. Privy, Vercel and Upstash are used under their own terms of service.
