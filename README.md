@@ -46,6 +46,16 @@ npm run dev --prefix web
 
 An error is returned as `{ "error": "message" }`. Sessions and signatures are deleted after 24 hours.
 
+## Verifying a document
+
+Anyone can verify a document at `/verify`, without logging in, with the registered file and the salt from the certificate. The values in a certificate link come after `#`, so they are never sent to a server:
+
+```
+/verify#commitment=0x…&salt=0x…
+```
+
+It can also be done without the app: call `getRecord` with the commitment on the contract's Basescan page.
+
 ## Testing
 
 The contract tests are written in Solidity and run with Foundry. OpenZeppelin Contracts and forge-std are git submodules, so fetch them first:
