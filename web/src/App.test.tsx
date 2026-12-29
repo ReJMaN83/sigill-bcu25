@@ -61,6 +61,13 @@ test('the verify page does not ask for login', () => {
   expect(page).not.toContain('Login panel')
 })
 
+test('the guide says that the file must be kept unchanged and covers every task', () => {
+  const page = renderPage('/guide')
+  for (const heading of ['Register', 'Keep the file unchanged', 'Attest', 'Verify', 'Replace or revoke']) {
+    expect(page).toContain(`<h2>${heading}`)
+  }
+})
+
 test('an unknown address shows a message', () => {
   expect(renderPage('/unknown')).toContain('Page not found')
 })
