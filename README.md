@@ -70,6 +70,22 @@ The signature check is also fuzz tested with random keys, values and signatures.
 
 The web app and the API are checked with `npm run lint`, `npm run build` and `npm test` in `web/` and `api/`.
 
+### End-to-end test
+
+One test in a real browser goes through the full flow on Base Sepolia: register, attest twice, verify, replace and revoke. It also checks that a renamed file is verified and that a re-saved file is not found. The testator logs in with a Privy test account. The witnesses use external wallets with random test keys, each in their own browser session.
+
+Preparation, needed once, after the contract is deployed and both `.env` files are filled in:
+
+1. In the Privy dashboard, open User management > Authentication > Advanced and turn on test accounts. Set the e-mail and the code as `PRIVY_TEST_EMAIL` and `PRIVY_TEST_CODE` in `web/.env`.
+2. Log in to the app with the test account and send some Base Sepolia test ETH to the wallet address it shows.
+3. Install the browser with `npx playwright install chromium` in `web/`.
+
+```
+npm run e2e --prefix web
+```
+
+On pull requests the test runs when these repository secrets are set: `VITE_PRIVY_APP_ID`, `CONTRACT_ADDRESS`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `PRIVY_TEST_EMAIL` and `PRIVY_TEST_CODE`. If any of them is missing, the test is skipped with a notice.
+
 ## Deployment
 
 ### Smart contract
