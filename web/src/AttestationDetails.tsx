@@ -9,7 +9,7 @@ export function AttestationDetails({ attestation }: { attestation: Attestation }
       <dt>Wallet address of the testator, who registers the document</dt>
       <dd><code>{attestation.testator}</code></dd>
       <dt>The document must be registered before</dt>
-      <dd>{new Date(attestation.deadline * 1000).toLocaleString()}</dd>
+      <dd>{new Date(attestation.deadline * 1000).toLocaleString(undefined, { timeZoneName: 'short' })}</dd>
     </dl>
   )
 }
