@@ -4,8 +4,17 @@ Sigill lets you register a fingerprint of a will document on the blockchain, att
 
 | | |
 |---|---|
-| App | Not deployed yet |
+| App | [sigill-bcu25.vercel.app](https://sigill-bcu25.vercel.app) |
 | Contract on Base Sepolia | [`0xEc65dF6fb3d975cB0d7388E969223e6CFeD70B96`](https://sepolia.basescan.org/address/0xEc65dF6fb3d975cB0d7388E969223e6CFeD70B96) |
+
+Example transactions on Basescan. The first three belong together and come from the end-to-end test: the second document replaces the first and is then revoked.
+
+| Event | Transaction |
+|---|---|
+| Registration | [`0xe151c4c1…a457a1e3`](https://sepolia.basescan.org/tx/0xe151c4c12c37c8f2aca3e3d03012841b7c570f8c50bd889747d74030a457a1e3) |
+| Replacement | [`0x26906727…d50e4449`](https://sepolia.basescan.org/tx/0x269067271e08524b3d03834343d60a7c0ace909f5f90543199ac0a3ed50e4449) |
+| Revocation | [`0xd8a6909e…07d67ef0`](https://sepolia.basescan.org/tx/0xd8a6909e5959c7b0aa9facdec14cee55a15160af56282dfccac7120007d67ef0) |
+| Registration made by hand in the deployed app | [`0x204c72a6…e01143bd`](https://sepolia.basescan.org/tx/0x204c72a63a3a81c38647225f9534fa403ae45a323899d1d59779590ee01143bd) |
 
 ## Purpose
 
@@ -157,10 +166,22 @@ Good to know:
 
 - The contract cannot be changed. A new version gets a new address, and records in the old contract are only found if the app points to that address.
 - The relay deletes its data after 24 hours, so it needs no backup. All records are on the blockchain.
+
+## Known limitations
+
+- A registration does not create or replace a valid will, and nobody checks the identity of the testator or the witnesses.
+- A witness attests to a fingerprint. The witness cannot check in the app which file it belongs to, and has to compare the values with the testator's screen.
+- The witnesses do not sign which earlier document is being replaced, because it is not part of the signed message.
+- The fingerprint belongs to one exact file. A re-saved file or a new scan of the same paper cannot be verified.
 - A lost salt cannot be recovered. It is only on the certificate, and until the certificate is saved, in the testator's browser.
 - A lost wallet means that its documents can still be verified, but no longer replaced or revoked.
+- Commitments and wallet addresses are public and cannot be erased from the blockchain, which matters under the GDPR.
+- The relay can withhold signatures, but not forge them.
 - The relay only accepts witnesses with ordinary wallets. The contract also accepts smart-contract wallets (ERC-1271).
+- The testator needs ETH for the network fee.
+- The app depends on Privy, Upstash, Vercel and a public blockchain node.
 - The project uses a test network. Base Sepolia can be reset or shut down, so it must not be relied on for real documents.
+- `npm audit` reports known vulnerabilities in packages that Privy and wagmi depend on. When the built app was examined on 27 December 2026, it did not contain the vulnerable code.
 
 ## Licence
 
