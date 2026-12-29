@@ -4,6 +4,7 @@ import type { Hex } from 'viem'
 import { baseSepolia } from 'viem/chains'
 import { explainError } from './explainError'
 import { NotFoundHelp } from './NotFoundHelp'
+import { OwnerActions } from './OwnerActions'
 import { getRecord, type DocumentRecord } from './registry'
 import { SupersededNotice } from './SupersededNotice'
 
@@ -33,6 +34,7 @@ export function RecordView({ commitment }: { commitment: Hex }) {
       <h2>{headings[record.status]}</h2>
       {record.status === 'superseded' && <SupersededNotice newerCommitment={record.supersededBy} />}
       <RecordDetails commitment={commitment} record={record} />
+      {record.status === 'active' && <OwnerActions commitment={commitment} owner={record.owner} />}
     </>
   )
 }
