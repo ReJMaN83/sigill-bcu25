@@ -2,7 +2,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { Hex } from 'viem'
 import { explainError } from './explainError'
-import { RegistrationReceipt } from './RegistrationReceipt'
+import { CertificateStep } from './CertificateStep'
 import type { Registration } from './registration'
 import { waitForRegistration } from './registry'
 
@@ -21,7 +21,7 @@ export function TransactionStatus({ registration, transactionHash, onSendAgain, 
   })
 
   if (registered) {
-    return <RegistrationReceipt registration={registration} registered={registered} onSaved={onSaved} />
+    return <CertificateStep registration={registration} registered={registered} onSaved={onSaved} />
   }
   if (error && !isFetching) {
     return (
