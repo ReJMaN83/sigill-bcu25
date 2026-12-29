@@ -1,17 +1,12 @@
 // Login (Privy) and blockchain access (wagmi), both limited to Base Sepolia.
 import { PrivyProvider } from '@privy-io/react-auth'
-import { createConfig, WagmiProvider } from '@privy-io/wagmi'
+import { WagmiProvider } from '@privy-io/wagmi'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import { http } from 'viem'
 import { baseSepolia } from 'viem/chains'
+import { wagmiConfig } from './wagmiConfig'
 
 const queryClient = new QueryClient()
-
-const wagmiConfig = createConfig({
-  chains: [baseSepolia],
-  transports: { [baseSepolia.id]: http() },
-})
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
